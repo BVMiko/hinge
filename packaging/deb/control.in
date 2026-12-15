@@ -1,0 +1,14 @@
+Package: hinge
+Version: @VERSION@
+Architecture: @ARCH@
+Installed-Size: @SIZE@
+Maintainer: Brian Villemarette <BVMiko@gmail.com>
+Section: utils
+Priority: optional
+Homepage: https://github.com/BVMiko/hinge
+Depends: @SHLIBS@, udev
+Description: tablet-mode switch for 2-in-1 laptops from two accelerometers
+ hinge computes the hinge angle from the accel-display and accel-base IIO
+ sensors and exposes it as a virtual SW_TABLET_MODE switch through uinput,
+ so libinput and any desktop see an ordinary kernel switch. udev starts the
+ service when the sensors appear, so it never runs on other machines.
