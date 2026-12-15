@@ -57,6 +57,10 @@ The service. udev starts it when either sensor appears.
 .TP
 .I /usr/lib/udev/rules.d/60-hinge.rules
 The rule that starts it.
+.TP
+.I /usr/lib/systemd/system-sleep/hinge
+After resume, writes each bmc150 accelerometer's scale back, which restores the range register the driver
+leaves at its power-on default.
 .SH EXAMPLES
 Find the hinge axis on a new model: run
 .B hinge \-\-dry\-run

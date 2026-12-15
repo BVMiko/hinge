@@ -24,6 +24,8 @@ Tablet mode starts at 200° and ends at 185°, each after two consecutive sample
 
 Sensors are read through `in_accel_*_raw` only, so `hinge` runs alongside iio-sensor-proxy.
 
+The bmc150 driver doesn't restore its range register after suspend, so a chip that lost power reports twice its real acceleration. A systemd sleep hook writes the scale back on resume, which fixes the readings for every consumer, not only `hinge`.
+
 ## Supported hardware
 
 | Model | Axis |
@@ -53,6 +55,7 @@ Elsewhere, build with `cargo build --release` and install:
 | `target/release/hinge` | `/usr/bin/hinge` |
 | `packaging/hinge.service` | `/usr/lib/systemd/system/hinge.service` |
 | `packaging/60-hinge.rules` | `/usr/lib/udev/rules.d/60-hinge.rules` |
+| `packaging/hinge.sleep` | `/usr/lib/systemd/system-sleep/hinge` (mode 755) |
 | `doc/hinge.8` | `/usr/share/man/man8/hinge.8` |
 
 There is nothing to enable: udev starts the service when the sensors appear, so it never runs on other machines. To start it without a reboot: `systemctl daemon-reload && systemctl start hinge`.

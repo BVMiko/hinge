@@ -1,0 +1,8 @@
+#!/bin/sh
+# bmc150 doesn't restore the range register on resume: a chip that lost power comes back at its ±2 g default
+# while the driver keeps reporting the ±4 g scale. Writing the scale back rewrites the register.
+[ "$1" = post ] || exit 0
+for d in /sys/bus/iio/devices/iio:device*; do
+  case "$(readlink "$d/../driver")" in */bmc150_accel_i2c | */bmc150_accel_spi) ;; *) continue ;; esac
+  s="$(cat "$d/in_accel_scale")" && echo "$s" > "$d/in_accel_scale" || true
+done
