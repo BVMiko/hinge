@@ -1,0 +1,18 @@
+[package]
+name = "hinge"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+rust-version = "1.85"
+repository = "https://github.com/BVMiko/hinge"
+keywords = ["tablet-mode", "convertible", "accelerometer", "uinput", "libinput"]
+categories = ["hardware-support", "os::linux-apis"]
+description = "Tablet-mode switch for 2-in-1 laptops from two accelerometers"
+
+[dependencies]
+anyhow = "1.0.105"
+libc = "0.2.191"
+
+[profile.release]
+lto = true
+panic = "abort"
