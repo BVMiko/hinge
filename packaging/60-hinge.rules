@@ -1,0 +1,3 @@
+# Each hinge accelerometer starts hinge.service. A start that finds only one sensor exits cleanly, and the
+# other sensor's arrival starts it again.
+ACTION!="remove", SUBSYSTEM=="iio", ATTR{label}=="accel-display|accel-base", TAG+="systemd", ENV{SYSTEMD_WANTS}+="hinge.service"
