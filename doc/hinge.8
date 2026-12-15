@@ -1,0 +1,83 @@
+.TH HINGE 8 2026-12-14 hinge "System Manager's Manual"
+.SH NAME
+hinge \- tablet-mode switch for 2-in-1 laptops from two accelerometers
+.SH SYNOPSIS
+.B hinge
+.RB [ \-\-axis
+.IR x | y | z ]
+.RB [ \-\-dry\-run ]
+.SH DESCRIPTION
+.B hinge
+polls the IIO accelerometers labeled
+.B accel-display
+and
+.B accel-base
+twice a second, computes the hinge angle, and exposes it as a virtual
+.B SW_TABLET_MODE
+switch named "hinge tablet mode switch" through
+.IR /dev/uinput .
+libinput disables the internal keyboard and touchpad while the switch is on.
+The device is destroyed when the process exits, whatever the cause.
+.PP
+After each sensor's mount matrix, the hinge angle is the rotation of the display's gravity vector relative to
+the base's, about the hinge axis: about 100\(de while typing, 180\(de flat, 270\(de in tent, and 360\(de
+(read as 0\(de) folded into a tablet.
+.PP
+Tablet mode starts at 200\(de and ends at 185\(de, each after two consecutive samples.
+A sample is skipped while either sensor is accelerating, while the hinge axis is near vertical (the tablet
+standing on its side), and while the lid switch is closed.
+If the first sample is unmeasurable, the switch starts off.
+.PP
+Sensors are read through their
+.I in_accel_*_raw
+attributes, so
+.B hinge
+runs alongside iio-sensor-proxy.
+Without both labeled sensors it logs a line and exits with status 0.
+.SH OPTIONS
+.TP
+\fB\-\-axis\fR \fIx\fR|\fIy\fR|\fIz\fR
+The hinge axis in the mount-corrected sensor frames. The default is
+.BR x .
+.TP
+.B \-\-dry\-run
+Print each measured angle, or
+.B \-
+for an unmeasurable sample, and create no device. Needs no root.
+.TP
+.BR \-h ", " \-\-help
+Print a usage summary.
+.TP
+.BR \-V ", " \-\-version
+Print the version.
+.SH FILES
+.TP
+.I /usr/lib/systemd/system/hinge.service
+The service. udev starts it when either sensor appears.
+.TP
+.I /usr/lib/udev/rules.d/60-hinge.rules
+The rule that starts it.
+.SH EXAMPLES
+Find the hinge axis on a new model: run
+.B hinge \-\-dry\-run
+and fold through laptop, flat, tent and tablet. The angles should read about 100, 180, 270 and 0; if not,
+retry with
+.B \-\-axis y
+or
+.BR "\-\-axis z" .
+Then give the service that axis with
+.BR "systemctl edit hinge" :
+.PP
+.RS
+.nf
+[Service]
+ExecStart=
+ExecStart=/usr/bin/hinge \-\-axis y
+.fi
+.RE
+.SH SEE ALSO
+.BR libinput (1),
+.BR systemd.service (5),
+.BR udev (7)
+.PP
+https://github.com/BVMiko/hinge
